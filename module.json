@@ -1,11 +1,15 @@
 {
   "id": "sangue-escuro-saques-mercantes",
   "title": "Sangue Escuro: Saques e Mercantes",
-  "description": "Distribuição disputada de espólios, recipientes, mercantes e carteiras próprias, com controle do Mestre e transferência rastreável.",
-  "version": "0.2.5",
+  "description": "Central de saques e comércio: drops visuais, recipientes, distribuições, ofertas, serviços e modelos de lojas integrados ao Sangue Escuro.",
+  "version": "0.3.4",
   "authors": [
     {
-      "name": "Sangue Escuro — Yob Warz"
+      "name": "Yob Warz",
+      "url": "https://github.com/yobwarz",
+      "email": "torredomagoy1@gmail.com",
+      "patreon": "https://www.patreon.com/c/EntrePlanos",
+      "discord": "yobwarz#2320"
     }
   ],
   "compatibility": {
@@ -18,7 +22,7 @@
         "id": "sangue-escuro",
         "type": "system",
         "compatibility": {
-          "minimum": "0.8.6"
+          "minimum": "0.8.18"
         }
       }
     ]
@@ -34,8 +38,11 @@
       "tipo": "auxiliar"
     }
   },
-  "license": "LICENSE",
+  "license": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/blob/main/LICENSE.md",
+  "readme": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/blob/main/README.md",
+  "bugs": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/issues",
+  "changelog": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/releases",
   "url": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes",
   "manifest": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/main/module.json",
-  "download": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/v0.2.5/dist/sangue-escuro-saques-mercantes.zip"
+  "download": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/v0.3.4/dist/sangue-escuro-saques-mercantes.zip"
 }
