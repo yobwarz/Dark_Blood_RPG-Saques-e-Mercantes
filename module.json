@@ -2,7 +2,7 @@
   "id": "sangue-escuro-saques-mercantes",
   "title": "Sangue Escuro: Saques e Mercantes",
   "description": "Central de saques e comércio: drops visuais, recipientes, distribuições, ofertas, serviços e modelos de lojas integrados ao Sangue Escuro.",
-  "version": "0.3.4",
+  "version": "0.3.6",
   "authors": [
     {
       "name": "Yob Warz",
@@ -22,7 +22,7 @@
         "id": "sangue-escuro",
         "type": "system",
         "compatibility": {
-          "minimum": "0.8.18"
+          "minimum": "0.8.27"
         }
       }
     ]
@@ -38,11 +38,11 @@
       "tipo": "auxiliar"
     }
   },
-  "license": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/blob/main/LICENSE.md",
+  "license": "LICENSE",
   "readme": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/blob/main/README.md",
   "bugs": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/issues",
   "changelog": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/releases",
   "url": "https://github.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes",
   "manifest": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/main/module.json",
-  "download": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/v0.3.4/dist/sangue-escuro-saques-mercantes.zip"
+  "download": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Saques-e-Mercantes/v0.3.6/dist/sangue-escuro-saques-mercantes.zip"
 }

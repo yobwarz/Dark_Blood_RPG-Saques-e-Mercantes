@@ -1,4 +1,4 @@
-import {defaultTokenLink} from './actor-links.mjs';
+import {adaptadorVinculos} from './vinculos-adapter.mjs';
 import {bindCanvas,handleCanvasDrop,bindPileSheetDrop,inspectPile,movePile} from './canvas-flow.mjs';
 import {mapDiagnostics} from './piles.mjs';
 import * as A from './adapter.mjs';
@@ -18,12 +18,11 @@ async function textures(){const s=read();if(s.pending)return;for(const e of s.en
 Hooks.once('init',()=>{if(game.system.id!=='sangue-escuro')return;
  for(const [key,type,def] of [['database',String,''],['views',Object,{}]])game.settings.register(ID,key,{scope:'world',config:false,type,default:def});
  for(const [key,name,def] of [['autoCombat','Abrir distribuição ao encerrar combate',true],['autoDeath','Liberar saque após derrota confirmada',false],['requireDefeat','Exigir derrota confirmada para saque',true],['announce','Registrar transações no chat',true],['automaticRolls','Resolver disputas d100 automaticamente',true]])game.settings.register(ID,key,{name,scope:'world',config:true,type:Boolean,default:def,onChange:schedule});
- game.settings.register(ID,'linkNewCharacters',{name:'Vincular novos tokens de sobreviventes à ficha principal',hint:'Compartilha inventário e recursos com a ficha. Tokens independentes já existentes precisam de revisão em Unificar personagem.',scope:'world',config:true,type:Boolean,default:true});
- Hooks.on('preCreateToken',defaultTokenLink);
+ game.sangueEscuro.api.registrarAdaptadorVinculo(ID,adaptadorVinculos);
  game.settings.register(ID,'proximity',{name:'Alcance de saque e comércio (quadrados)',scope:'world',config:true,type:Number,default:1.5,range:{min:0.5,max:20,step:0.5},onChange:schedule});
  game.settings.register(ID,'showSheetWallet',{name:'Mostrar carteira na ficha do personagem',hint:'Exibe a moeda escolhida junto aos PE na aba Habilidades, nas fichas Clássica e Alternativa 1.',scope:'world',config:true,type:Boolean,default:true,onChange:refreshWallets});
  game.settings.registerMenu(ID,'panel',{name:'Saques e Mercantes',label:'Abrir painel',icon:'fas fa-coins',type:OpenMenu,restricted:false});
- game.modules.get(ID).api={open,configureToken,command,sync:schedule,logistica:logisticaBridge};
+ game.modules.get(ID).api={open,configureToken,command,descartarItem:item=>command('discard',{actorUuid:item.parent?.uuid,itemId:item.id,before:A.clean(item)}),sync:schedule,logistica:logisticaBridge};
 });
 Hooks.on('getSceneControlButtons',config=>{if(game.system.id!=='sangue-escuro')return;const groups=Array.isArray(config)?config:Object.values(config??{}),g=groups.find(g=>['token','tokens'].includes(g.name))??groups[0];if(!g?.tools)return;const t={name:'saquesMercantes',title:'Saques e Mercantes',icon:'fas fa-coins',button:true,visible:true,onChange:()=>open()};if(Array.isArray(g.tools)){if(!g.tools.some(x=>x.name===t.name))g.tools.push(t);}else g.tools[t.name]={...t,order:Object.keys(g.tools).length};});
 Hooks.once('ready',async()=>{if(game.system.id!=='sangue-escuro')return;
@@ -43,7 +42,7 @@ Hooks.on('saquesMercantes.refresh',()=>{refresh();refreshWallets();schedule();})
  Hooks.on('canvasReady',bindCanvas);Hooks.on('dropCanvasData',(canvas,data,event)=>{if(data.type!=='Item'||!data.uuid)return;event?.preventDefault?.();void safe(handleCanvasDrop)(canvas,data,event);return false;});
  const TileClass=CONFIG.Tile?.objectClass;if(TileClass){const originalTile=TileClass.prototype._onClickLeft2;TileClass.prototype._onClickLeft2=function(event){if(flag(this.document,'mapPile'))return safe(inspectPile)(flag(this.document,'entity'));return originalTile?.call(this,event);};}
  Hooks.on('deleteCombat',safe(async combat=>{if(!activeGM()||!game.settings.get(ID,'autoCombat'))return;const sources=[],participants=[];for(const c of all(combat.combatants)){const a=c.actor;if(!a)continue;if(a.type==='character'&&a.hasPlayerOwner)participants.push(a.uuid);else if(!a.hasPlayerOwner&&(c.defeated||defeated(a,c.token)))sources.push({actorUuid:a.uuid,tokenUuid:c.token?.uuid,name:c.name,selected:true});}if(!sources.length)return;const result=await command('draft',{name:'Espólios do combate',sources,participants});open({sessionId:result.sessionId});}));
- const auto=safe(async doc=>{if(!activeGM()||!game.settings.get(ID,'autoDeath'))return;const token=doc.documentName==='Combatant'?doc.token:doc.documentName==='Token'?doc:null,a=token?.actor??doc.actor??doc;if(a?.documentName!=='Actor'||a.hasPlayerOwner||!(doc.defeated||defeated(a,token)))return;const old=read().entities.find(e=>e.tokenUuid===token?.uuid||!token&&e.actorUuid===a.uuid);await command('entityEdit',{entity:{...old,mode:old?.mode??'container',name:token?.name??a.name,actorUuid:a.uuid,tokenUuid:token?.uuid??old?.tokenUuid,released:true,enabled:true}});});Hooks.on('updateCombatant',auto);Hooks.on('updateActor',auto);
+ const auto=safe(async (doc,changes,options={})=>{if(options.seVinculo)return;if(!activeGM()||!game.settings.get(ID,'autoDeath'))return;const token=doc.documentName==='Combatant'?doc.token:doc.documentName==='Token'?doc:null,a=token?.actor??doc.actor??doc;if(a?.documentName!=='Actor'||a.hasPlayerOwner||!(doc.defeated||defeated(a,token)))return;const old=read().entities.find(e=>e.tokenUuid===token?.uuid||!token&&e.actorUuid===a.uuid);await command('entityEdit',{entity:{...old,mode:old?.mode??'container',name:token?.name??a.name,actorUuid:a.uuid,tokenUuid:token?.uuid??old?.tokenUuid,released:true,enabled:true}});});Hooks.on('updateCombatant',auto);Hooks.on('updateActor',auto);
 });
 const opened=new Map();async function autoOpen(){if(game.user.isGM)return;const {userView}=await import('./db.mjs');for(const x of userView().sessions??[]){if(['open','resolving'].includes(x.status)&&opened.get(x.id)!==x.epoch){opened.set(x.id,x.epoch);open({sessionId:x.id});}}}
 

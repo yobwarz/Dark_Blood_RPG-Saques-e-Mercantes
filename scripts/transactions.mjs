@@ -21,7 +21,7 @@ export async function resume(){if(!activeGM())throw Error('Somente o Mestre ativ
     if(i){if(flag(i,'transaction')!==tx.id)throw Error('ID de item ocupado por outro documento.');}
     else await a.createEmbeddedDocuments('Item',[{...copy(st.data),_id:st.id,flags:{...st.data.flags,[ID]:{...st.data.flags?.[ID],transaction:tx.id,provisional:true}}}],{keepId:true,saquesTransaction:tx.id});
    }else if(st.kind==='delete'){
-    if(!i)continue;const reason=blocked(i);if(reason)throw Error(reason);if(!equal(clean(i),st.before))throw Error('A origem mudou; confira '+i.name+' antes de retomar.');await a.deleteEmbeddedDocuments('Item',[i.id],{saquesTransaction:tx.id});
+    if(!i)continue;const reason=blocked(i);if(reason)throw Error(reason);if(!equal(clean(i),st.before))throw Error('A origem mudou; confira '+i.name+' antes de retomar.');await a.deleteEmbeddedDocuments('Item',[i.id],{saquesTransaction:tx.id});if(a.items.get(i.id))throw Error('A remoção do item não foi confirmada. Retome a conferência.');
    }else if(st.kind==='update'){
     if(!i)throw Error('A origem foi removida. Confira a operação.');const data=clean(i);if(equal(data,st.after))continue;const reason=blocked(i);if(reason)throw Error(reason);if(!equal(data,st.before))throw Error('O item mudou durante a transferência: '+i.name);
     await a.updateEmbeddedDocuments('Item',[{_id:i.id,system:copy(st.after.system),flags:copy(st.after.flags),name:st.after.name,img:st.after.img}],{saquesTransaction:tx.id});
